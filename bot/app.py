@@ -232,6 +232,16 @@ class GarantBot:
     async def handle_private(self, message: dict[str, Any], text: str) -> None:
         user_id = int(message["from"]["id"])
         chat_id = int(message["chat"]["id"])
+        menu_actions = {
+            "📋 мои сделки": "/mydeals",
+            "🛡 пульт гаранта": "/panel",
+            "⚙️ настройки": "/settings",
+            "❓ помощь": "/help",
+            "🏠 главное меню": "/start",
+        }
+        normalized_text = (text or "").strip().casefold()
+        if normalized_text in menu_actions:
+            text = menu_actions[normalized_text]
         command, args = command_and_args(text)
         if command == "/whoami":
             await self.telegram.send_message(chat_id, f"Ваш Telegram ID: <code>{user_id}</code>")
@@ -239,16 +249,62 @@ class GarantBot:
         if command == "/start":
             if self.is_operator(user_id):
                 role = "скрытый владелец" if self.is_owner(user_id) else "гарант"
+                keyboard = {
+                    "keyboard": [
+                        [{"text": "📋 Мои сделки"}, {"text": "🛡 Пульт гаранта"}],
+                        [{"text": "⚙️ Настройки"}, {"text": "❓ Помощь"}],
+                        [{"text": "🏠 Главное меню"}],
+                    ],
+                    "resize_keyboard": True,
+                    "is_persistent": True,
+                    "input_field_placeholder": "Выберите действие",
+                }
                 await self.telegram.send_message(
                     chat_id,
-                    f"🛡 Панель управления доступна. Ваша роль: <b>{role}</b>.\n"
-                    "Используйте /settings для проверки настроек.",
+                    f"🛡 <b>UTRON Garant Bot</b>\\nПанель управления доступна. Ваша роль: <b>{role}</b>.\\n"
+                    "Выберите действие на клавиатуре. Основные операции доступны кнопками.",
+                    reply_markup=keyboard,
                 )
             else:
+                keyboard = {
+                    "keyboard": [
+                        [{"text": "📋 Мои сделки"}, {"text": "❓ Помощь"}],
+                    ],
+                    "resize_keyboard": True,
+                    "is_persistent": True,
+                    "input_field_placeholder": "Выберите действие",
+                }
                 await self.telegram.send_message(
                     chat_id,
-                    "Этот бот сопровождает сделки в официальном гарантском чате.",
+                    "🤝 <b>UTRON Garant Bot</b>\\n"
+                    "Бот сопровождает сделки в официальном гарантском чате.\\n"
+                    "Создайте заявку в общем чате командой <code>/deal</code> "
+                    "ответом на сообщение второго участника или напишите <code>сделка с @username</code>. "
+                    "Здесь можно посмотреть свои заявки и получить помощь.",
+                    reply_markup=keyboard,
                 )
+            return
+        if command == "/help":
+            help_text = (
+                "❓ <b>Помощь по UTRON Garant Bot</b>\\n\\n"
+                "В общем чате: ответьте на сообщение второго участника командой <code>/deal</code> "
+                "или напишите <code>сделка с @username</code>. Затем выберите роль покупателя или продавца.\\n\\n"
+                "В личном чате: <code>/mydeals</code> — ваши заявки; "
+                "<code>/cancel_request ID</code> — отменить ожидающую заявку; "
+                "<code>/buy_ton</code> и <code>/sell_ton</code> — заявки TON; "
+                "<code>/buy_stars</code> — счёт Telegram Stars.\\n"
+                "Текущий этап сделки и нужная кнопка отображаются в общей карточке."
+            )
+            if self.is_operator(user_id):
+                help_text += (
+                    "\\n\\n<b>Команды гаранта</b>\\n"
+                    "<code>/panel</code> — пульт; <code>/settings</code> — настройки; "
+                    "<code>/amount 500 BYN</code> — сумма; <code>/commission 5</code> — комиссия; "
+                    "<code>/paid</code> — деньги получены; <code>/seller_paid</code> — выплата продавцу; "
+                    "<code>/complete</code> — завершить; <code>/resume</code> — возобновить спор; "
+                    "<code>/unlock</code> — аварийное восстановление чата."
+                )
+            await self.telegram.send_message(chat_id, help_text)
             return
         if command == "/mydeals":
             await self.show_my_deals(chat_id, user_id)
