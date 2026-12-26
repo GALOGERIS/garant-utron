@@ -101,8 +101,8 @@ def render_pending(
     guarantor_username: str,
 ) -> str:
     return (
-        f"✅ <b>Запрос на сделку #{deal['id']:04d} отправлен</b>\n\n"
-        f"Покупатель: <b>{mention(buyer, deal['buyer_id'])}</b>\n"
+        f"{E['deal']} <b>Запрос на сделку #{deal['id']:04d} отправлен</b>\n\n"
+        f"{E['hello']} Покупатель: <b>{mention(buyer, deal['buyer_id'])}</b>\n"
         f"Продавец: <b>{mention(seller, deal['seller_id'])}</b>\n\n"
         f"Гарант <b>@{html.escape(guarantor_username)}</b> получил уведомление и примет решение. "
         "Ожидайте подтверждения в чате."
@@ -116,10 +116,10 @@ def render_status(
     guarantor_username: str,
 ) -> str:
     status_names = {
-        "active": "🟢 Активна",
-        "dispute": "⚠️ Открыт спор",
-        "completed": "✅ Завершена",
-        "cancelled": "❌ Отменена",
+        "active": f"{E['lightning']} Активна",
+        "dispute": f"{E['question']} Открыт спор",
+        "completed": f"{E['star']} Завершена",
+        "cancelled": f"{E['links']} Отменена",
     }
     amount = "не задана"
     fee = "не рассчитана"
@@ -139,7 +139,7 @@ def render_status(
         f"Этап: <b>{stage_number} — {stage_name}</b>\n\n"
         f"👉 <b>Сейчас:</b> {next_action_text(deal)}\n\n"
         f"Покупатель: <b>{mention(buyer, deal['buyer_id'])}</b>\n"
-        f"Продавец: <b>{mention(seller, deal['seller_id'])}</b>\n"
+        f"{E['deal']} Продавец: <b>{mention(seller, deal['seller_id'])}</b>\n"
         f"Гарант: <b>@{html.escape(guarantor_username)}</b>\n\n"
         f"{E['briefcase']} Получено от покупателя: <b>{amount}</b>\n"
         f"{E['diamond']} Комиссия: <b>{html.escape(str(percent))}% — {fee}</b>\n"
