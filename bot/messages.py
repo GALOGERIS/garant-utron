@@ -8,6 +8,32 @@ from typing import Any
 from .money import format_amount
 
 
+def premium_emoji(emoji_id: str, fallback: str) -> str:
+    """Render a supplied Premium Custom Emoji through Telegram HTML."""
+    return f'<tg-emoji emoji-id="{emoji_id}">{fallback}</tg-emoji>'
+
+
+E = {
+    "telegram": premium_emoji("6208727830298106966", "✈️"),
+    "fire": premium_emoji("6208724626252504773", "🔥"),
+    "hello": premium_emoji("6208548004312391573", "👋"),
+    "settings": premium_emoji("6208732198279847906", "⚙️"),
+    "diamond": premium_emoji("6208481732967014311", "💎"),
+    "search": premium_emoji("6208401661891714862", "🔎"),
+    "deal": premium_emoji("6208265077636734644", "🤝"),
+    "briefcase": premium_emoji("6208637408351625817", "💼"),
+    "links": premium_emoji("6208524918863175161", "🔗"),
+    "lightning": premium_emoji("6208407026305867226", "⚡"),
+    "question": premium_emoji("6208759007465709014", "❓"),
+    "megaphone": premium_emoji("6208463367686856292", "📣"),
+    "chain": premium_emoji("6208647784992611670", "🔗"),
+    "plane": premium_emoji("6210520695676346836", "🛩"),
+    "heart": premium_emoji("6208212399862850109", "❤️"),
+    "star": premium_emoji("6208304075939782420", "⭐"),
+    "globe": premium_emoji("6208229704286084834", "🌐"),
+}
+
+
 def mention(user: dict[str, Any] | None, fallback_id: int) -> str:
     if user and user.get("username"):
         return "@" + html.escape(str(user["username"]))
@@ -107,16 +133,16 @@ def render_status(
     percent = deal.get("fee_percent") or "не задан"
     stage_number, stage_name = stage_info(deal)
     return (
-        f"🛡 <b>Сделка #{deal['id']:04d}</b>\n"
+        f"{E['diamond']} <b>Сделка #{deal['id']:04d}</b>\n"
         f"Статус: <b>{status_names.get(deal['status'], deal['status'])}</b>\n"
-        f"⏱ Длительность: <b>{duration_text(deal.get('started_at'), deal.get('completed_at'))}</b>\n\n"
+        f"{E['lightning']} Длительность: <b>{duration_text(deal.get('started_at'), deal.get('completed_at'))}</b>\n\n"
         f"Этап: <b>{stage_number} — {stage_name}</b>\n\n"
         f"👉 <b>Сейчас:</b> {next_action_text(deal)}\n\n"
         f"Покупатель: <b>{mention(buyer, deal['buyer_id'])}</b>\n"
         f"Продавец: <b>{mention(seller, deal['seller_id'])}</b>\n"
         f"Гарант: <b>@{html.escape(guarantor_username)}</b>\n\n"
-        f"💰 Получено от покупателя: <b>{amount}</b>\n"
-        f"🛡 Комиссия: <b>{html.escape(str(percent))}% — {fee}</b>\n"
+        f"{E['briefcase']} Получено от покупателя: <b>{amount}</b>\n"
+        f"{E['diamond']} Комиссия: <b>{html.escape(str(percent))}% — {fee}</b>\n"
         f"✅ Продавцу: <b>{payout}</b>\n\n"
         "<b>Контроль этапов</b>\n"
         f"1. Условия: покупатель {'✅' if deal['buyer_terms_confirmed'] else '⏳'} "
@@ -133,7 +159,7 @@ def render_status(
 def render_admin_panel(deal: dict[str, Any]) -> str:
     stage_number, stage_name = stage_info(deal)
     return (
-        f"🛡 <b>Пульт гаранта — сделка #{deal['id']:04d}</b>\n\n"
+        f"{E['diamond']} <b>Пульт гаранта — сделка #{deal['id']:04d}</b>\n\n"
         f"Текущий этап: <b>{stage_number} — {stage_name}</b>\n"
         f"Сумма: <b>{html.escape(str(deal.get('amount') or 'не задана'))} "
         f"{html.escape(str(deal.get('currency') or ''))}</b>\n"
@@ -150,7 +176,7 @@ def render_payment(deal: dict[str, Any], requisites: str) -> str:
         raise ValueError("Сумма сделки не задана")
     amount = format_amount(Decimal(deal["amount"]), deal["currency"])
     return (
-        "💳 <b>Реквизиты гаранта</b>\n\n"
+        f"{E['briefcase']} <b>Реквизиты гаранта</b>\n\n"
         f"К оплате покупателем: <b>{amount}</b>\n"
         f"Реквизиты: <code>{html.escape(requisites)}</code>\n\n"
         "⚠️ Переводите средства только по реквизитам из этого сообщения. "
