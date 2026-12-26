@@ -1113,6 +1113,7 @@ class GarantBot:
             await self.telegram.send_message(
                 self.config.deal_chat_id,
                 "⚠️ <b>Предыдущие реквизиты больше не действуют.</b> Ожидайте новый расчёт и новое сообщение гаранта.",
+                reply_to_message_id=int(message_id),
             )
 
     async def admin_override(self, deal_id: int, action: str, actor_id: int) -> None:
@@ -1364,6 +1365,7 @@ class GarantBot:
                 f"⏸ <b>Сделка #{deal['id']:04d} остановлена из-за бездействия.</b>\n"
                 f"Этап не менялся <b>{self.config.stalled_minutes} минут</b>. "
                 "Бот ничего не отменяет и не переводит автоматически — решение принимает гарант.",
+                reply_to_message_id=int(deal["status_message_id"]) if deal.get("status_message_id") else None,
             )
             return
         if idle_seconds < self.config.reminder_minutes * 60:
@@ -1379,6 +1381,7 @@ class GarantBot:
             self.config.deal_chat_id,
             f"⏰ <b>Напоминание по сделке #{deal['id']:04d}</b>\n"
             f"{next_action_text(deal)} Если участник не может нажать кнопку, гарант подтвердит этап вручную после проверки.",
+            reply_to_message_id=int(deal["status_message_id"]) if deal.get("status_message_id") else None,
         )
 
     async def notify_queue(self) -> None:
