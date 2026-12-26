@@ -102,8 +102,8 @@
 ## Проверка
 
 ```text
-python -m unittest discover -s tests -v
-python -m compileall bot run.py
+python -m unittest discover -s . -p 'test_*.py' -v
+python -m compileall -q bot run.py setup_bot.py
 ```
 
 Подробный сценарий для проверки логики находится в `WORKFLOW.md`.
